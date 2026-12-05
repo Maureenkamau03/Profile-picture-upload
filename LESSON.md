@@ -1,4 +1,4 @@
-# Lesson: Profile Photo Uploads in Flask (the 2018 way)
+# Lesson: Profile Photo Uploads in Flask 
 
 In this lesson you will let users personalise their profile: add a bio,
 name, website and location, and replace their Gravatar with a photo they
@@ -11,6 +11,25 @@ are no blueprints and no application factory.
 
 **What you should already have:** user registration and login with
 Flask-Login, a `User` model, and Flask-Migrate set up.
+
+---
+
+## Summary: what changes, step by step
+
+| Step | What you do | Files that change |
+|---|---|---|
+| [Step 0](#step-0-how-file-upload-works-on-the-web) | Learn how browsers send files (`multipart/form-data`, `request.files`) | none (theory) |
+| [Step 1](#step-1-install-pillow) | Install Pillow, the image library | `requirements.txt` |
+| [Step 2](#step-2-configuration-configpy) | Add upload settings: max size, upload folder, allowed types, photo size. Create the photos folder and keep uploads out of Git | `config.py`, `.gitignore`, new folder `app/static/img/profile_pics/` (with `.gitkeep`) |
+| [Step 3](#step-3-profile-fields-in-the-model-appmodelspy) | Add profile columns (`first_name`, `last_name`, `bio`, `website`, `location`, `profile_pic`, `last_seen`), make `avatar()` prefer the uploaded photo over Gravatar, then migrate | `app/models.py`, new file in `migrations/versions/`, `app.db` |
+| [Step 4](#step-4-track-last-seen-approutespy) | Update `last_seen` on every request | `app/routes.py` |
+| [Step 5](#step-5-the-edit-profile-form-appformspy) | Create `EditProfileForm` with a `FileField` and `FileAllowed` | `app/forms.py` |
+| [Step 6](#step-6-saving-the-photo-approutespy) | Write `save_profile_picture()` (random name and resize) and `delete_profile_picture()` | `app/routes.py` |
+| [Step 7](#step-7-the-view-function-approutespy) | Add the `edit_profile`, `user` (profile page) and `remove_photo` view functions | `app/routes.py` |
+| [Step 8](#step-8-the-template-apptemplatesedit_profilehtml) | Build the edit form with `enctype="multipart/form-data"`, the profile page, and a Profile link in the navbar | `app/templates/edit_profile.html`, `app/templates/profile.html`, `app/templates/_dashboard_navbar.html` |
+| [Step 9](#step-9-the-change-photo-button-appstaticjsdashboardjs) | Make **Change photo** open the file picker and preview the image; keep avatars round | `app/static/js/dashboard.js`, `app/static/css/dashboard.css` |
+| [Step 10](#step-10-handling-files-that-are-too-big-apperrorspy) | Show a friendly message when an upload is over 2 MB (error 413) | `app/errors.py` |
+| [Step 11](#step-11-try-it) | Install, migrate, run and test the whole flow | none (uploaded photos appear in `app/static/img/profile_pics/`) |
 
 ---
 
@@ -289,6 +308,36 @@ The important part:
   convenience, not security, since the server still validates.
 
 See the full file for the field layout and the separate "Remove photo" form.
+
+### The profile page (`app/templates/profile.html`)
+
+The profile page only *displays* data, so it needs no form. Because of
+Step 3, `user.avatar(160)` shows the uploaded photo or the Gravatar:
+
+```html
+<img src="{{ user.avatar(160) }}" alt="{{ user.username }}'s photo" class="rounded-circle avatar-lg">
+<h1>{{ user.full_name() or user.username }}</h1>
+{% if user.bio %}<p>{{ user.bio }}</p>{% endif %}
+{% if user.location %}<p>📍 {{ user.location }}</p>{% endif %}
+{% if user.website %}<p><a href="{{ user.website }}" target="_blank" rel="noopener">{{ user.website }}</a></p>{% endif %}
+{% if user == current_user %}
+  <a class="btn btn-primary" href="{{ url_for('edit_profile') }}">Edit profile</a>
+{% endif %}
+```
+
+`full_name()` is a small helper in `models.py` that joins the first and last
+names. Only the profile's owner sees the **Edit profile** button.
+
+### The navbar link (`app/templates/_dashboard_navbar.html`)
+
+Give signed-in users a way to reach their profile, with a small avatar:
+
+```html
+<a class="nav-link" href="{{ url_for('user', username=current_user.username) }}">
+  <img src="{{ current_user.avatar(32) }}" alt="" class="rounded-circle avatar-sm">
+  Profile
+</a>
+```
 
 ---
 
