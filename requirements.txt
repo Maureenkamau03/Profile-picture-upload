@@ -1,0 +1,11 @@
+flask
+python-dotenv
+email-validator
+flask-login
+flask-migrate
+flask-sqlalchemy
+flask-moment
+flask-mail
+flask-wtf
+pyjwt
+pillow

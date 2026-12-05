@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+{% block content %}
+<div class="card p-4">
+  <div class="d-flex flex-column flex-md-row align-items-md-center gap-4">
+    <img src="{{ user.avatar(160) }}" alt="{{ user.username }}'s photo" class="rounded-circle avatar-lg">
+    <div>
+      <h1 class="h3 mb-0">{{ user.full_name() or user.username }}</h1>
+      <p class="text-muted">@{{ user.username }}</p>
+      {% if user.bio %}<p>{{ user.bio }}</p>{% endif %}
+      <ul class="list-unstyled small text-muted mb-3">
+        {% if user.location %}<li>📍 {{ user.location }}</li>{% endif %}
+        {% if user.website %}<li>🔗 <a href="{{ user.website }}" target="_blank" rel="noopener">{{ user.website }}</a></li>{% endif %}
+        <li>Joined {{ moment(user.created_at).format('LL') }}</li>
+        {% if user.last_seen %}<li>Last seen {{ moment(user.last_seen).fromNow() }}</li>{% endif %}
+      </ul>
+      {% if user == current_user %}
+        <a class="btn btn-primary" href="{{ url_for('edit_profile') }}">Edit profile</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

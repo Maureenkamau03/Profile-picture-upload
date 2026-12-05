@@ -1,0 +1,21 @@
+
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+.mypy_cache/
+.pytest_cache/
+.DS_Store
+.env
+*.sqlite3
+*.db
+.idea/
+.vscode/
+
+# User-uploaded photos (keep the folder, not the files)
+app/static/img/profile_pics/*
+!app/static/img/profile_pics/.gitkeep

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <h1 class="mb-3">Contact</h1>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {% for field in [form.name, form.email, form.message] %}
+        <div class="mb-3">
+          {{ field.label(class_='form-label') }}
+          {{ field(class_='form-control') }}
+          {% for error in field.errors %}
+            <div class="text-danger small">{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+      {{ form.submit(class_='btn btn-primary') }}
+    </form>
+  </div>
+</div>
+{% endblock %}

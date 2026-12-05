@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% macro render_field(field) %}
+  <div class="mb-3">
+    {{ field.label(class_='form-label') }}
+    {{ field(class_='form-control') }}
+    {% for error in field.errors %}
+      <div class="text-danger small">{{ error }}</div>
+    {% endfor %}
+  </div>
+{% endmacro %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h1 class="h3 mb-4">Edit profile</h1>
+
+    {# enctype="multipart/form-data" is REQUIRED for file uploads.
+       Without it the browser sends only the filename, not the file. #}
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="card p-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+          <img id="photo-preview" src="{{ current_user.avatar(128) }}" alt="Your photo"
+               class="rounded-circle avatar-lg">
+          <div>
+            {# The real file input is hidden; the button opens it. #}
+            {{ form.photo(class_='d-none', accept='image/*') }}
+            <button type="button" id="change-photo-btn" class="btn btn-outline-primary">Change photo</button>
+            {% if current_user.profile_pic %}
+              <button type="submit" form="remove-photo-form" class="btn btn-link text-danger">Remove photo</button>
+            {% endif %}
+            <div id="photo-filename" class="small text-muted mt-1">JPG, PNG or GIF, up to 2 MB.</div>
+            {% for error in form.photo.errors %}
+              <div class="text-danger small">{{ error }}</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">{{ render_field(form.first_name) }}</div>
+        <div class="col-md-6">{{ render_field(form.last_name) }}</div>
+      </div>
+      {{ render_field(form.username) }}
+      {{ render_field(form.bio) }}
+      {{ render_field(form.website) }}
+      {{ render_field(form.location) }}
+
+      {{ form.submit(class_='btn btn-primary') }}
+      <a class="btn btn-link" href="{{ url_for('user', username=current_user.username) }}">Cancel</a>
+    </form>
+
+    {# Separate form so "Remove photo" does not submit the profile form #}
+    <form id="remove-photo-form" method="post" action="{{ url_for('remove_photo') }}">
+      {{ form.csrf_token }}
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}
